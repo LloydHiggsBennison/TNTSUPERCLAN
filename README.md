@@ -1,6 +1,6 @@
 # TNT SUPER CLAN · Traductor de Discord
 
-Cada persona selecciona su idioma en `#general`. El bot le asigna un rol y abre su canal de idioma. Cuando escribe allí, su mensaje aparece traducido en los otros siete canales, con su nombre, texto original y traducción. No se usan cuentas personales ni webhooks para suplantar al autor.
+Cada persona selecciona su idioma en `#general`. El bot le asigna un rol y abre su canal de idioma. Cuando escribe allí, su mensaje aparece traducido en los otros siete canales, mostrando únicamente su nombre/avatar y el texto traducido. Discord añade el encabezado del bot. No se usan cuentas personales ni webhooks para suplantar al autor.
 
 Los administradores ven todos los canales: Discord ignora las restricciones de canal para el permiso Administrador. El resto de miembros conserva `#general`, un canal de idioma y cualquier canal de voz/medios que el servidor ya permita. El bot no cambia voz ni `clips-and-highlights`.
 
@@ -84,7 +84,7 @@ Solo se procesan mensajes nuevos de personas en los ocho canales configurados. S
 
 Se guarda una caché local de traducciones, sin texto original en claro, con caducidad de seis horas, además de IDs que relacionan originales y copias. Los logs no incluyen texto de mensajes ni tokens. Las menciones de los mensajes copiados no generan notificaciones.
 
-La detección de idioma es aproximada. Para mensajes de menos de 20 letras o detección insegura, se usa el idioma del canal. La traducción procesa como máximo los primeros 4.000 caracteres del mensaje; la vista original muestra los primeros 1.000. No se traducen imágenes, audio, voz ni archivos, ni se retransmiten adjuntos en esta versión. El enlace al original puede requerir permisos del canal de origen; se incluye también un extracto original visible para el lector.
+La detección de idioma es aproximada. Para mensajes de menos de 20 letras o detección insegura, se usa el idioma del canal. La traducción procesa como máximo los primeros 4.000 caracteres del mensaje. Las copias nuevas muestran únicamente nombre/avatar y traducción, sin texto original, enlaces ni pie de idioma. No se traducen imágenes, audio, voz ni archivos, ni se retransmiten adjuntos en esta versión. Los mensajes publicados antes del cambio de formato conservan su aspecto anterior.
 
 Ediciones y borrados se propagan mientras existan las relaciones locales. **Render Free borra el disco al reiniciar/desplegar**: los roles, permisos y selección de idioma sobreviven en Discord, pero se pierden caché, respaldo local y seguimiento de copias antiguas. Después de un reinicio, editar un mensaje antiguo puede generar nuevas copias y borrar un original antiguo no garantiza eliminar sus traducciones. Conserva el respaldo descargado. No se reproducen los mensajes enviados mientras el bot estuvo desconectado ni se reintentan traducciones fallidas automáticamente.
 
@@ -107,7 +107,7 @@ Para ejecutar localmente, copia `.env.example` a `.env`, configura el token y ej
 2. `/ready`: 200.
 3. Con una cuenta **sin Administrador**, elegir Español: general y español visibles, otros idiomas ocultos.
 4. Cambiar a English: español oculto y english visible, otros roles del usuario conservados.
-5. Escribir una frase en español y verificar las siete copias con autor y texto original. El bot no debe generar bucles.
+5. Escribir una frase en español y verificar las siete copias con nombre/avatar y texto traducido, sin campos adicionales. El bot no debe generar bucles.
 6. Editar/borrar la frase antes de un reinicio: las copias deben actualizarse/borrarse.
 7. Probar un fallo del proveedor: aviso limitado en general, sin publicar errores del proveedor como traducciones.
 

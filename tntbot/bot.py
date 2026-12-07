@@ -198,7 +198,7 @@ class Bridge(discord.Client):
                 continue
             try:
                 translated = await self.translator.translate(message.content[:4000], source, language.code) if message.content.strip() else ""
-                embed = self.translation_embed(message, translated, source, language)
+                embed = self.translation_embed(message, translated)
                 if channel.id in existing:
                     partial = channel.get_partial_message(existing[channel.id])
                     try:
@@ -227,20 +227,12 @@ class Bridge(discord.Client):
                 # Continuar permite invalidar todas las copias de una edición fallida.
 
     @staticmethod
-    def translation_embed(message, text, source, language):
+    def translation_embed(message, text):
         description = discord.utils.escape_mentions(text) if text else "📎 Mensaje con archivo / Message with attachment"
-        # Margen para pie y campos. El original puede abrirse desde el enlace.
-        if len(description) > 3900:
-            description = description[:3850] + "\n… [ver original / see original]"
-        embed = discord.Embed(description=description, color=0x38BDF8, timestamp=message.created_at)
+        if len(description) > 4096:
+            description = description[:4095] + "…"
+        embed = discord.Embed(description=description, color=0x38BDF8)
         embed.set_author(name=message.author.display_name[:200], icon_url=message.author.display_avatar.url)
-        embed.add_field(name="Original", value=f"[#{message.channel.name}]({message.jump_url})", inline=True)
-        if message.content.strip():
-            original = discord.utils.escape_mentions(message.content)
-            embed.add_field(name="Texto original / Original text", value=original[:1000] + ("…" if len(original) > 1000 else ""), inline=False)
-        embed.set_footer(text=f"{source} → {language.code} · Traducción automática / Automatic translation")
-        if message.attachments:
-            embed.add_field(name="📎 Archivos / Attachments", value="Los archivos no se retransmiten en esta versión. / Files are not relayed in this version.", inline=False)
         return embed
 
     async def delete_copies(self, message_id):
