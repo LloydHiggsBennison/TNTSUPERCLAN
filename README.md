@@ -56,14 +56,18 @@ El repositorio contiene `render.yaml` para un **Web Service gratuito**, sin work
 
 La configuración se detiene si detecta roles duplicados, roles de idioma con permisos globales, jerarquía incorrecta o permisos explícitos de acceso para otros roles/miembros en los canales. No elimina esas excepciones a escondidas. Si falla al modificar canales, intenta restaurar los permisos previos e informa cualquier restauración fallida. Pueden quedar roles vacíos creados durante un intento fallido.
 
-### Cron externo
+### Monitor periódico configurado
 
-Configura un monitor/cron externo gratuito para hacer un **GET** a `https://TU-SERVICIO.onrender.com/health` cada **5 minutos**. No requiere token ni datos privados. Debe ejecutarse fuera del computador del propietario. Los Cron Jobs de Render tienen cobro mínimo y no forman parte de esta configuración.
+`.github/workflows/monitor.yml` hace un **GET** a `https://tntsuperclan.onrender.com/health` cada **5 minutos**, desde GitHub Actions. No requiere token ni datos privados y funciona con el computador apagado. También se puede iniciar desde Actions → Monitor Render bot → Run workflow. Los runners estándar son gratuitos para este repositorio público; el job se omite si el repositorio se vuelve privado. Los Cron Jobs de Render tienen cobro mínimo y no forman parte de esta configuración.
+
+GitHub puede retrasar u omitir ejecuciones programadas con alta carga. En repositorios públicos deshabilita los workflows programados después de 60 días sin actividad en el repositorio: revisa y vuelve a habilitar el monitor cuando corresponda. El cron no garantiza disponibilidad permanente. No se generan commits artificiales para eludir esa política.
 
 El monitor evita normalmente la inactividad de 15 minutos, pero no elimina las cuotas ni los reinicios de Render. Las 750 horas gratuitas mensuales se comparten entre los servicios del workspace. Un único servicio funcionando 31 días consume 744 horas. Sin garantía de disponibilidad continua.
 
 - [Render Free](https://render.com/docs/free)
 - [Cron Jobs de Render](https://render.com/docs/cronjobs)
+- [Ejecuciones programadas de GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+- [Costos de GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
 ## Uso
 
