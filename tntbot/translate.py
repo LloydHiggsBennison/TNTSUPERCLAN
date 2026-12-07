@@ -78,8 +78,12 @@ class Translator:
                         if self.settings.email:
                             params["de"] = self.settings.email
                         data = await self.request("GET", "https://api.mymemory.translated.net/get", params=params)
-                        status = int(data.get("responseStatus", 500))
-                        result = data.get("responseData", {}).get("translatedText")
+                        try:
+                            status = int(data.get("responseStatus", 500))
+                            response_data = data.get("responseData")
+                            result = response_data.get("translatedText") if isinstance(response_data, dict) else None
+                        except (ValueError, TypeError) as error:
+                            raise TranslationError("Respuesta del proveedor no válida") from error
                         if data.get("quotaFinished") or status == 429:
                             self.blocked_until = time.monotonic() + 3600
                             raise QuotaError("Cuota gratuita agotada; nuevo intento en una hora")
@@ -102,6 +106,9 @@ class Translator:
                     raise QuotaError("Límite gratuito del proveedor alcanzado")
                 if response.status != 200:
                     raise TranslationError(f"Proveedor no disponible (HTTP {response.status})")
-                return await response.json(content_type=None)
+                data = await response.json(content_type=None)
+                if not isinstance(data, dict):
+                    raise TranslationError("Respuesta del proveedor no válida")
+                return data
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, TypeError) as error:
             raise TranslationError("No se pudo contactar con el proveedor") from error

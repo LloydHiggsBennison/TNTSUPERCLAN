@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import discord
 import pytest
 
-from tntbot.access import LanguagePanel, restricted_overwrites
+from tntbot.access import LanguagePanel, LanguageSelect, restricted_overwrites
 from tntbot.bot import Bridge
 from tntbot.config import LANGUAGES, Settings
 from tntbot.translate import TranslationError
@@ -92,3 +92,53 @@ def test_channel_permissions_deny_everyone_and_allow_selected_role_only():
     channel.overwrites[other] = discord.PermissionOverwrite(view_channel=True)
     with pytest.raises(ValueError, match="acceso explícito"):
         restricted_overwrites(channel, guild, selected)
+
+
+class LanguageRole:
+    def __init__(self, language, position=1):
+        self.name, self.position = language.role_name, position
+        self.permissions = discord.Permissions.none()
+        self.managed = False
+
+    def __ge__(self, other):
+        return self.position >= other.position
+
+
+@pytest.mark.asyncio
+async def test_language_switch_removes_only_other_language_roles():
+    client = Bridge(settings())
+    client.active = True
+    roles = [LanguageRole(lang) for lang in LANGUAGES]
+    unrelated = object()
+    member = SimpleNamespace(roles=[unrelated, roles[0]], remove_roles=AsyncMock(), add_roles=AsyncMock())
+    guild = SimpleNamespace(roles=roles, me=SimpleNamespace(top_role=SimpleNamespace(position=10)),
+                            fetch_member=AsyncMock(return_value=member))
+    interaction = SimpleNamespace(guild_id=client.settings.guild_id, guild=guild,
+                                  user=SimpleNamespace(id=123), response=SimpleNamespace(defer=AsyncMock()),
+                                  followup=SimpleNamespace(send=AsyncMock()))
+    selector = LanguageSelect(client)
+    selector._values = [LANGUAGES[1].code]
+    await selector.callback(interaction)
+    member.remove_roles.assert_awaited_once_with(roles[0], reason="Cambio de idioma elegido por el usuario")
+    member.add_roles.assert_awaited_once_with(roles[1], reason="Idioma elegido por el usuario")
+    assert unrelated not in member.remove_roles.await_args.args
+    await client.close()
+
+
+@pytest.mark.asyncio
+async def test_language_switch_restores_previous_role_if_add_fails():
+    client = Bridge(settings())
+    client.active = True
+    roles = [LanguageRole(lang) for lang in LANGUAGES]
+    error = discord.Forbidden(SimpleNamespace(status=403, reason="Forbidden"), "cannot add role")
+    member = SimpleNamespace(roles=[roles[0]], remove_roles=AsyncMock(), add_roles=AsyncMock(side_effect=[error, None]))
+    guild = SimpleNamespace(roles=roles, me=SimpleNamespace(top_role=SimpleNamespace(position=10)),
+                            fetch_member=AsyncMock(return_value=member))
+    interaction = SimpleNamespace(guild_id=client.settings.guild_id, guild=guild,
+                                  user=SimpleNamespace(id=123), response=SimpleNamespace(defer=AsyncMock()),
+                                  followup=SimpleNamespace(send=AsyncMock()))
+    selector = LanguageSelect(client)
+    selector._values = [LANGUAGES[1].code]
+    await selector.callback(interaction)
+    assert member.add_roles.await_args_list[1].args == (roles[0],)
+    await client.close()

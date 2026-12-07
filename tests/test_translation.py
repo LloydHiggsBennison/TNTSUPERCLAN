@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from tntbot.storage import Store
-from tntbot.translate import Translator, QuotaError, source_language, chunks_utf8
+from tntbot.translate import Translator, TranslationError, QuotaError, source_language, chunks_utf8
 
 
 def test_utf8_chunks_are_lossless_and_below_provider_limit():
@@ -77,3 +77,17 @@ def test_copy_tracking_survives_process_restart(tmp_path):
     second.forget(123)
     assert second.copies(123) == []
     second.close()
+
+
+@pytest.mark.asyncio
+async def test_malformed_provider_response_becomes_controlled_error():
+    store = Store(":memory:")
+    service = translator(store)
+
+    async def request(*args, **kwargs):
+        return {"responseStatus": None, "responseData": None}
+
+    service.request = request
+    with pytest.raises(TranslationError, match="no válida"):
+        await service.translate("Hello friends", "en", "es")
+    store.close()
