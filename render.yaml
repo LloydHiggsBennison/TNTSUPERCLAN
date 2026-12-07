@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: tnt-super-clan-translator
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m tntbot
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: GUILD_ID
+        value: "1576672775475560698"
+      - key: TRANSLATOR
+        value: mymemory
+      - key: DATABASE_PATH
+        value: /tmp/tnt-bot.sqlite3
